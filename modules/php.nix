@@ -15,6 +15,8 @@ let
       openssl
       pdo
       pdo_mysql
+      pdo_pgsql  # (opsional: pastikan pgsql juga aktif jika belum ada di 'enabled')
+      redis  # <-- CUKUP TAMBAHKAN INI (ekstensi phpredis native C)
       zip
     ]);
     extraConfig = ''

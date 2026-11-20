@@ -75,6 +75,13 @@
   #   DesktopNames=niri
   # '';
 
+  programs.ssh = {
+    enable = true;
+    enableDefaultConfig = false;
+    settings."*" = {
+      AddKeysToAgent = "yes";
+    };
+  };
 
 
   home.packages = with pkgs; [
@@ -121,6 +128,18 @@
       init.defaultBranch = "main";
       safe.directory = "*"; # Berguna agar git tidak error di direktori flake
       pull.rebase = true;
+      
+      core.editor = "code --wait";
+      diff.tool = "vscode";
+      merge.tool = "vscode";
+
+      difftool.vscode = {
+        cmd = "code --wait --diff $LOCAL $REMOTE";
+      };
+
+      mergetool.vscode = {
+        cmd = "code --wait $MERGED";
+      };
 
       # Alias opsional untuk efisiensi
       alias = {

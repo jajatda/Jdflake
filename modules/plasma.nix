@@ -27,6 +27,8 @@
 
     # Memaksa penggunaan ksshaskpass milik KDE Plasma
     programs.ssh.askPassword = lib.mkForce "${pkgs.kdePackages.ksshaskpass}/bin/ksshaskpass";
+    
+    security.pam.services.sddm.enableKwallet = true;
 
   # ======================
   # Exclude packages yang tidak dibutuhkan

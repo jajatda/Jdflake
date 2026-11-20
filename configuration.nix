@@ -1,33 +1,46 @@
-{ config, lib, pkgs, inputs, pkgs-2511, pkgs-unstable, webdev,... }:
+{
+  config,
+  lib,
+  pkgs,
+  inputs,
+  pkgs-2511,
+  pkgs-unstable,
+  webdev,
+  ...
+}:
 
 {
-  imports =
-    [
-      ./hardware-configuration.nix
-    ];
+  imports = [
+    ./hardware-configuration.nix
+  ];
 
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
 
   # 1. Daftarkan Swap File agar aktif saat boot
-  swapDevices = [ {
-    device = "/swapfile";
-    size = 16384; # Dalam MB
-  } ];
+  swapDevices = [
+    {
+      device = "/swapfile";
+      size = 16384; # Dalam MB
+    }
+  ];
 
   # 2. Tentukan Resume Device (UUID Partisi tempat swapfile berada)
   # dapatkan UUID findmnt -no SOURCE,UUID -T /swapfile
   # dapatkan offset sudo filefrag -v /swapfile | awk '{if($1=="0:") print $4}'
- boot.resumeDevice = "/dev/disk/by-uuid/845841e2-709a-4ce9-a79d-80b11839875a";
+  boot.resumeDevice = "/dev/disk/by-uuid/845841e2-709a-4ce9-a79d-80b11839875a";
 
   # 3. Berikan Kernel Parameter (UUID dan Offset)
- boot.kernelParams = [ 
-   "resume=UUID=845841e2-709a-4ce9-a79d-80b11839875a"
-   "resume_offset=9414656"
+  boot.kernelParams = [
+    "resume=UUID=845841e2-709a-4ce9-a79d-80b11839875a"
+    "resume_offset=9414656"
   ];
 
   hardware.enableRedistributableFirmware = true;
-  boot.kernelModules = [ "tp_smapi" "acpi_call" ];
+  boot.kernelModules = [
+    "tp_smapi"
+    "acpi_call"
+  ];
   # Membuat systemd service untuk mengisi file sysfs saat booting
   systemd.services.battery-threshold = {
     description = "Set Battery Charge Thresholds";
@@ -39,14 +52,13 @@
       User = "root";
       ExecStart = pkgs.writeShellScript "set-battery-threshold" ''
         sleep 3
-        
+
         # Menggunakan tee dengan sudo/root untuk memaksa menulis ke file sysfs
         echo 90 | ${pkgs.coreutils}/bin/tee /sys/class/power_supply/BAT0/charge_start_threshold > /dev/null
         echo 95 | ${pkgs.coreutils}/bin/tee /sys/class/power_supply/BAT0/charge_stop_threshold > /dev/null
       '';
     };
   };
-
 
   networking.hostName = "x230t";
   networking.networkmanager.enable = true;
@@ -87,17 +99,17 @@
   services.xserver.displayManager.lightdm = {
     enable = false;
     greeters.slick = {
-        enable = true;
+      enable = true;
 
-          draw-user-backgrounds = false;
-          extraConfig = ''
-            background=${./wallpaper.jpg}
-            theme-name=Adwaita-dark
-            icon-theme-name=Papirus
-            font-name=Ubuntu 11
-            cursor-theme-name=Adwaita
-            draw-grid=false
-          '';
+      draw-user-backgrounds = false;
+      extraConfig = ''
+        background=${./wallpaper.jpg}
+        theme-name=Adwaita-dark
+        icon-theme-name=Papirus
+        font-name=Ubuntu 11
+        cursor-theme-name=Adwaita
+        draw-grid=false
+      '';
     };
   };
   services.xserver.windowManager.dwm = {
@@ -117,20 +129,23 @@
   services.xserver.desktopManager.xfce.enable = false;
   # services.desktopManager.plasma6.enable = true;
 
-
   services.gnome.gnome-keyring.enable = true;
   services.gnome.gcr-ssh-agent.enable = false;
-  
 
   systemd.user.services.niri-flake-polkit.enable = false;
-
 
   users.users.jd = {
     isNormalUser = true;
     # uid = 1000;
     description = "jd";
-    extraGroups = [ "networkmanager" "wheel" "adbusers" "docker" "kvm"];
-    packages = with pkgs; [];
+    extraGroups = [
+      "networkmanager"
+      "wheel"
+      "adbusers"
+      "docker"
+      "kvm"
+    ];
+    packages = with pkgs; [ ];
   };
 
   # Allow unfree packages
@@ -140,7 +155,6 @@
   programs.niri.enable = false;
   programs.dms-shell.enable = false;
   # programs.xwayland.enable = true;
-  
 
   environment.systemPackages = with pkgs; [
     vim
@@ -160,8 +174,8 @@
 
     gnome-keyring
     gparted
+    exfatprogs
     seahorse
-
 
     # alacritty
     # kitty
@@ -193,7 +207,6 @@
     ffmpeg
     pkgs-unstable.yt-dlp
 
-
     neovim
 
     arch-install-scripts
@@ -217,24 +230,21 @@
     adwaita-icon-theme
     gnome-themes-extra
 
-
     #distrobox:
     distrobox
     xhost
 
-    emacs         # Menambahkan Emacs dasar
+    emacs # Menambahkan Emacs dasar
     # ripgrep       # Sangat direkomendasikan oleh Doom | sudah ada
-    fd            # Sangat direkomendasikan oleh Doom
+    fd # Sangat direkomendasikan oleh Doom
 
     python3
     uv
     bento4 # video processing library
 
-
-  
     inputs.antigravity-nix.packages.${pkgs.stdenv.hostPlatform.system}.default
+    inputs.antigravity-nix.packages.${pkgs.stdenv.hostPlatform.system}.google-antigravity-ide
   ];
-
 
   programs.appimage = {
     enable = true;
@@ -251,9 +261,9 @@
     # Optional: Enable Nvidia hardware acceleration
     package = (pkgs.obs-studio.override { cudaSupport = true; });
     plugins = with pkgs.obs-studio-plugins; [
-      wlrobs           # Wayland screen capture
-      obs-vaapi        # VA-API hardware encoding
-      obs-vkcapture    # Vulkan game capture
+      wlrobs # Wayland screen capture
+      obs-vaapi # VA-API hardware encoding
+      obs-vkcapture # Vulkan game capture
       obs-pipewire-audio-capture
     ];
   };
@@ -266,12 +276,11 @@
     #   setSocketVariable = true;
     # };
   };
-  
+
   virtualisation.podman = {
     enable = true;
     dockerCompat = false;
   };
-
 
   fonts.packages = with pkgs; [
     # nerd-fonts
@@ -300,7 +309,7 @@
   services.samba = {
     enable = true;
     # Hapus 'securityType' jika menyebabkan eror, karena sekarang masuk ke 'settings'
-    
+
     settings = {
       global = {
         "workgroup" = "WORKGROUP";
@@ -323,13 +332,15 @@
     };
   };
 
-
   # myLaptop.thinkfan.enable = true;
   myLaptop.autoCpufreq.enable = false;
   myLaptop.autoCpufreq.aggressive = false;
   myLaptop.gnome.enable = false; # Ubah ke true untuk mengaktifkan GNOME
 
-  nix.settings.experimental-features = [ "nix-command" "flakes" ];
+  nix.settings.experimental-features = [
+    "nix-command"
+    "flakes"
+  ];
   system.stateVersion = "24.11";
 
 }

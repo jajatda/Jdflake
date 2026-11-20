@@ -20,8 +20,8 @@
         primary = {
           background = "#2d353b";
           foreground = "#d3c6aa";
-          dim_foreground = "#a7c080";
-          bright_foreground = "#d3c6aa";
+          dim_foreground = "#859289";
+          bright_foreground = "#e5dfc5";
         };
 
         # Kursor Terminal
@@ -33,12 +33,12 @@
         # Seleksi Teks (Block Highlight)
         selection = {
           text = "#2d353b";
-          background = "#d3c6aa";
+          background = "#475258";
         };
 
         # Palet Warna Standar (Normal)
         normal = {
-          black = "#475258";
+          black = "#56635f";
           red = "#e67e80";
           green = "#a7c080";
           yellow = "#dbbc7f";
@@ -49,15 +49,17 @@
         };
 
         # Palet Warna Terang (Bright)
+        # Catatan: bright.black digunakan oleh Node.js / npm / Vite (chalk.gray/dim)
+        # Diubah ke Everforest grey1 (#859289) agar kontras dan terbaca jelas di atas background (#2d353b)
         bright = {
-          black = "#475258";
+          black = "#859289";
           red = "#e67e80";
           green = "#a7c080";
           yellow = "#dbbc7f";
           blue = "#7fbbb3";
           magenta = "#d699b6";
           cyan = "#83c092";
-          white = "#d3c6aa";
+          white = "#e5dfc5";
         };
       };
     };
