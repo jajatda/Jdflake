@@ -120,6 +120,7 @@
           ./modules/vm.nix
           ./modules/thinkfan.nix
           ./modules/auto-cpufreq.nix
+          ./modules/scripts.nix
           ./modules/waydroid.nix
           ({ config, ... }: {
             services.custom.waydroid.enable = true;

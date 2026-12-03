@@ -80,7 +80,7 @@
     LC_NUMERIC = "en_US.UTF-8";
     LC_PAPER = "en_US.UTF-8";
     LC_TELEPHONE = "en_US.UTF-8";
-    LC_TIME = "en_US.UTF-8";
+    LC_TIME = "id_ID.UTF-8";
   };
 
   # Configure keymap in X11
@@ -158,6 +158,8 @@
 
   environment.systemPackages = with pkgs; [
     vim
+    tmux
+    htop
     wget
     git
     rsync
@@ -171,6 +173,7 @@
     wvkbd
     thinkfan
     # auto-cpufreq
+    psmisc
 
     gnome-keyring
     gparted
