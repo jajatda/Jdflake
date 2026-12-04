@@ -100,6 +100,7 @@
     # apacheOpenOffice
     # inputs.nixpkgs-unstable.yt-dlp
     # kdePackages.okular
+    inputs.ardia-browser.packages.x86_64-linux.default
 
     # Development tools
     postgresql

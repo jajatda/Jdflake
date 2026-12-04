@@ -41,21 +41,38 @@
     "tp_smapi"
     "acpi_call"
   ];
+  # Override default CHARGE_LIMIT=75,80 dari upower (60-upower-battery.hwdb)
+  # agar upowerd tidak menimpa balik threshold baterai ke 75/80 saat boot/restart.
+  services.udev.extraHwdb = ''
+    battery:*:*:dmi:*
+     CHARGE_LIMIT=90,95
+  '';
+
   # Membuat systemd service untuk mengisi file sysfs saat booting
   systemd.services.battery-threshold = {
     description = "Set Battery Charge Thresholds";
     wantedBy = [ "multi-user.target" ];
-    after = [ "multi-user.target" ];
+    before = [ "upower.service" ];
+    after = [ "systemd-udev-settle.service" ];
     serviceConfig = {
       Type = "oneshot";
-      # Memastikan dijalankan sebagai root secara eksplisit
       User = "root";
       ExecStart = pkgs.writeShellScript "set-battery-threshold" ''
-        sleep 3
+        set -euo pipefail
 
-        # Menggunakan tee dengan sudo/root untuk memaksa menulis ke file sysfs
-        echo 90 | ${pkgs.coreutils}/bin/tee /sys/class/power_supply/BAT0/charge_start_threshold > /dev/null
-        echo 95 | ${pkgs.coreutils}/bin/tee /sys/class/power_supply/BAT0/charge_stop_threshold > /dev/null
+        bat="/sys/class/power_supply/BAT0"
+        for _ in $(${pkgs.coreutils}/bin/seq 1 10); do
+          [ -e "$bat/charge_control_end_threshold" ] && break
+          ${pkgs.coreutils}/bin/sleep 0.5
+        done
+
+        # Naikkan batas atas sementara ke 100 agar penulisan start_threshold selalu valid (start < end),
+        # baik saat menaikkan maupun menurunkan threshold.
+        echo 100 > "$bat/charge_control_end_threshold"
+        echo 90  > "$bat/charge_control_start_threshold"
+        echo 95  > "$bat/charge_control_end_threshold"
+
+        ${pkgs.systemd}/bin/udevadm trigger --action=change "$bat" || true
       '';
     };
   };
@@ -247,6 +264,7 @@
 
     inputs.antigravity-nix.packages.${pkgs.stdenv.hostPlatform.system}.default
     inputs.antigravity-nix.packages.${pkgs.stdenv.hostPlatform.system}.google-antigravity-ide
+    inputs.antigravity-nix.packages.${pkgs.stdenv.hostPlatform.system}.google-antigravity-cli
   ];
 
   programs.appimage = {

@@ -39,6 +39,11 @@
       };
     };
 
+    ardia-browser = {
+      url = "github:jajatda/ardia-browser-flake";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
   };
 
   outputs =

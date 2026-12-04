@@ -8,7 +8,7 @@ input=""
 show_help() {
   echo "Penggunaan: addmeta <input_video> [-m file_metadata] [-o output_video] [-c file_cover]"
   echo "Opsi:"
-  echo "  -m <file>   File metadata FFMETADATA1 (default: metadata.txt)"
+  echo "  -m <file>   File FFMETADATA1 atau daftar timestamp teks (default: metadata.txt)"
   echo "  -o <file>   Nama file video output (default: <input>_meta.<ext>)"
   echo "  -c <file>   File gambar cover/thumbnail eksternal (opsional)"
   echo "  -h          Tampilkan bantuan ini"
@@ -47,17 +47,28 @@ if [ -z "$output" ]; then
   output="${input%.*}_meta.${input##*.}"
 fi
 
+# Cek apakah baris pertama bukan ;FFMETADATA1 (hapus \r jika file dari Windows)
+first_line=$(head -n 1 "$meta" | tr -d '\r')
+tmp_meta=""
+
+if [ "$first_line" != ";FFMETADATA1" ]; then
+  tmp_meta=$(mktemp /tmp/addmeta_XXXXXX.txt)
+  trap 'rm -f "$tmp_meta"' EXIT
+  txt2meta "$meta" -v "$input" -o "$tmp_meta"
+  meta="$tmp_meta"
+fi
+
 if [ -n "$cover" ]; then
   if [ ! -f "$cover" ]; then echo "Error: File cover '$cover' tidak ditemukan."; exit 1; fi
-  exec ffmpeg -i "$input" -i "$meta" -i "$cover" \
+  ffmpeg -i "$input" -i "$meta" -i "$cover" \
     -map 0 -map -0:v:1 -map 2 \
     -map_metadata 1 -c copy \
     -disposition:v:1 attached_pic "$output"
 else
   v_count=$(ffprobe -v error -select_streams v -show_entries stream=index -of csv=p=0 "$input" | wc -l)
   if [ "$v_count" -gt 1 ]; then
-    exec ffmpeg -i "$input" -i "$meta" -map 0 -map_metadata 1 -c copy -disposition:v:1 attached_pic "$output"
+    ffmpeg -i "$input" -i "$meta" -map 0 -map_metadata 1 -c copy -disposition:v:1 attached_pic "$output"
   else
-    exec ffmpeg -i "$input" -i "$meta" -map 0 -map_metadata 1 -c copy "$output"
+    ffmpeg -i "$input" -i "$meta" -map 0 -map_metadata 1 -c copy "$output"
   fi
 fi

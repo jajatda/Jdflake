@@ -19,6 +19,26 @@
         "type": "github"
       }
     },
+    "ardia-browser": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796317864,
+        "narHash": "sha256-iUavFkE1YQvtWadQNwLXq9W76HTj5xexUC9KYZH/VXw=",
+        "owner": "jajatda",
+        "repo": "ardia-browser-flake",
+        "rev": "09a74cdfab92d7f310792e94a96ba2386d324c5f",
+        "type": "github"
+      },
+      "original": {
+        "owner": "jajatda",
+        "repo": "ardia-browser-flake",
+        "type": "github"
+      }
+    },
     "chadwm-src": {
       "flake": false,
       "locked": {
@@ -251,6 +271,7 @@
     "root": {
       "inputs": {
         "antigravity-nix": "antigravity-nix",
+        "ardia-browser": "ardia-browser",
         "chadwm-src": "chadwm-src",
         "dms": "dms",
         "home-manager": "home-manager",
