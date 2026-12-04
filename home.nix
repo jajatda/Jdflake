@@ -105,6 +105,7 @@
     # Development tools
     postgresql
     redis
+    dbeaver-bin
   ];
 
   dconf.settings = {
